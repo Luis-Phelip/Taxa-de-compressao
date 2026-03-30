@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+       
+    <meta charset="UTF-8" />
+       
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+       
+    <title>Taxa de Compressão</title>
+       
+    <script src="https://cdn.tailwindcss.com"></script>
+       
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Remove setas de incremento em navegadores desktop */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Estilo para a fração matemática */
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .math-numerator {
+            border-bottom: 2px solid #475569;
+            /* slate-600 */
+            padding: 0 4px;
+        }
+
+        .math-denominator {
+            padding: 0 4px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
+       
+    <!-- Container Principal -->
+       
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+                       
+        <!-- Cabeçalho -->
+               
+        <div class="bg-blue-600 p-6 text-center">
+                       
+            <h1 class="text-2xl font-bold text-white">Taxa de Compressão</h1>
+                       
+            <p class="text-blue-100 mt-2 text-sm font-medium">
+                Insira valores inteiros em milímetros (mm)
+            </p>
+                   
+        </div>
+
+               
+        <div class="p-6 space-y-6">
+                       
+            <!-- Fórmula Destacada -->
+                       
+            <div class="bg-slate-50 border border-slate-200 p-6 rounded-xl flex items-center justify-center">
+                               
+                <div class="flex items-center font-serif text-lg md:text-xl text-slate-700 font-bold italic">
+                                       
+                    <span class="mr-3 text-blue-600">%T.C. =</span>                    
+                    <div class="math-fraction">
+                                               
+                        <span class="math-numerator">(A + B - C)</span>                  
+                              <span class="math-denominator">(A + B)</span>              
+                             
+                    </div>
+                                        <span class="ml-3 text-blue-600">x 100</span>  
+                                 
+                </div>
+                           
+            </div>
+
+                       
+            <!-- Campos de Entrada -->
+                       
+            <div class="space-y-4">
+                               
+                <div>
+                                       
+                    <label for="valA" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Valor
+                        de A (mm)</label>
+                                       
+                    <input type="text" id="valA" inputmode="numeric" pattern="[0-9]*"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-semibold text-lg" />
+                                   
+                </div>
+                                               
+                <div>
+                                       
+                    <label for="valB" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Valor
+                        de B (mm)</label>
+                                       
+                    <input type="text" id="valB" inputmode="numeric" pattern="[0-9]*"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-semibold text-lg" />
+                                   
+                </div>
+
+                               
+                <div>
+                                       
+                    <label for="valC" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Valor
+                        de C (mm)</label>
+                                       
+                    <input type="text" id="valC" inputmode="numeric" pattern="[0-9]*"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all font-semibold text-lg" />
+                                   
+                </div>
+                           
+            </div>
+
+                       
+            <!-- Botão de Calcular -->
+                       
+            <button onclick="calcularTaxa()"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-lg transition-all duration-200 uppercase tracking-widest text-sm active:scale-95 shadow-md">
+                                Calcular Taxa            
+            </button>
+
+                       
+            <!-- Área de Resultados -->
+                       
+            <div id="resultadoArea" class="hidden mt-6 pt-6 border-t border-slate-100 fade-in">
+                               
+                <div class="text-center mb-6">
+                                       
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-[0.2em]">
+                        Resultado Final
+                    </p>
+                                       
+                    <p id="valorResultado" class="text-5xl font-black mt-2 transition-colors duration-300"></p>
+                                   
+                </div>
+
+                               
+                <!-- Alerta Limites -->
+                               
+                <div id="statusBox" class="p-4 rounded-xl border transition-all duration-300 space-y-4">
+                                       
+                    <div class="flex items-start">
+                                               
+                        <div class="flex-shrink-0 mt-0.5" id="statusIcon">
+                                                       
+                            <!-- Ícone Dinâmico -->
+                                                   
+                        </div>
+                                               
+                        <div class="ml-3">
+                                                       
+                            <p class="text-sm font-bold" id="statusTitulo"></p>
+                                                       
+                            <p class="text-xs mt-0.5" id="statusMensagem"></p>
+                                                   
+                        </div>
+                                           
+                    </div>
+                                                           
+                    <!-- Botão Chamar Mecânico (Visível apenas em alertas) -->
+                                       
+                    <a id="btnMecanico"
+                        href="https://script.google.com/a/macros/colpal.com/s/AKfycbxWrjZv3c9-vqRgMU6N66LCxSpCibK9U7doJuzi6MP4M0Is_FTe1-jhvYPrz5-ytv2R/exec?p=operacao"
+                        target="_blank"
+                        class="hidden w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-bold text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm">
+                                               
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                                                <span>Chamar Mecânico</span> 
+                             
+                    </a>
+                                   
+                </div>
+                           
+            </div>
+
+                       
+            <!-- Erro de Validação -->
+                       
+            <div id="erroPreenchimento"
+                class="hidden mt-4 bg-rose-50 text-rose-700 p-4 rounded-lg text-sm font-semibold text-center fade-in border border-rose-100">
+                               
+                <p id="mensagemErro"></p>
+                           
+            </div>
+                   
+        </div>
+           
+    </div>
+
+       
+    <script>
+        function calcularTaxa() {
+            const inputA = document.getElementById("valA").value;
+            const inputB = document.getElementById("valB").value;
+            const inputC = document.getElementById("valC").value;
+            const areaResult = document.getElementById("resultadoArea");
+            const erroPreenchimento = document.getElementById("erroPreenchimento");
+            const mensagemErro = document.getElementById("mensagemErro");
+            const statusBox = document.getElementById("statusBox");
+            const statusIcon = document.getElementById("statusIcon");
+            const statusTitulo = document.getElementById("statusTitulo");
+            const statusMensagem = document.getElementById("statusMensagem");
+            const textResultado = document.getElementById("valorResultado");
+            const btnMecanico = document.getElementById("btnMecanico");
+
+            areaResult.classList.add("hidden");
+            erroPreenchimento.classList.add("hidden");
+            btnMecanico.classList.add("hidden");
+
+            if (inputA === "" || inputB === "" || inputC === "") {
+                mensagemErro.innerText = "Preencha todos os campos.";
+                erroPreenchimento.classList.remove("hidden");
+                return;
+            }
+
+            const A = parseInt(inputA, 10);
+            const B = parseInt(inputB, 10);
+            const C = parseInt(inputC, 10);
+
+            if (A + B === 0) {
+                mensagemErro.innerText = "A soma de A e B não pode ser zero.";
+                erroPreenchimento.classList.remove("hidden");
+                return;
+            }
+
+            const tc = ((A + B - C) / (A + B)) * 100;
+            textResultado.innerText = `${tc.toFixed(2)}%`; // Configuração dos Limites
+
+            const limiteMin = 6.0;
+            const limiteMax = 25.0;
+            const margemIdealMin = 7.0;
+            const margemIdealMax = 24.0;
+
+            if (tc >= margemIdealMin && tc <= margemIdealMax) {
+                // IDEAL - VERDE
+                textResultado.className = "text-5xl font-black text-emerald-600 mt-2";
+                statusBox.className =
+                    "p-4 rounded-xl border bg-emerald-50 border-emerald-100 text-emerald-900 space-y-4";
+                statusIcon.innerHTML =
+                    '<svg class="h-5 w-5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>';
+                statusTitulo.innerText = "Taxa Ideal";
+                statusMensagem.innerText =
+                    "A compressão está dentro dos parâmetros ótimos de funcionamento.";
+            } else if (
+                (tc >= limiteMin && tc < margemIdealMin) ||
+                (tc > margemIdealMax && tc <= limiteMax)
+            ) {
+                // ATENÇÃO - AMARELO
+                textResultado.className = "text-5xl font-black text-amber-600 mt-2";
+                statusBox.className =
+                    "p-4 rounded-xl border bg-amber-50 border-amber-100 text-amber-900 space-y-4";
+                statusIcon.innerHTML =
+                    '<svg class="h-5 w-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>';
+                statusTitulo.innerText = "Atenção: Limite Próximo";
+                statusMensagem.innerText = `O limite estipulado é de ${limiteMin}% a ${limiteMax}%. O valor atual está muito próximo da borda permitida. Realize os ajustes necessários.`; // Exibe botão de chamada
+                btnMecanico.classList.remove("hidden");
+                btnMecanico.className =
+                    "w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-bold text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm bg-amber-600 hover:bg-amber-700 text-white";
+            } else {
+                // CRÍTICO - VERMELHO
+                textResultado.className = "text-5xl font-black text-red-600 mt-2";
+                statusBox.className =
+                    "p-4 rounded-xl border bg-red-50 border-red-100 text-red-900 space-y-4";
+                statusIcon.innerHTML =
+                    '<svg class="h-5 w-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>';
+                statusTitulo.innerText = "Fora dos Limites";
+                statusMensagem.innerText = `Valor crítico detectado. Os limites estipulados são de ${limiteMin}% a ${limiteMax}%. Intervenção necessária imediatamente.`; // Exibe botão de chamada
+                btnMecanico.classList.remove("hidden");
+                btnMecanico.className =
+                    "w-full flex items-center justify-center space-x-2 py-3 px-4 rounded-lg font-bold text-sm uppercase tracking-wider transition-all active:scale-95 shadow-sm bg-red-600 hover:bg-red-700 text-white";
+            }
+
+            areaResult.classList.remove("hidden");
+        }
+    </script>
+</body>
+
+</html>
